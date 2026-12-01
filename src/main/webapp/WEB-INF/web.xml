@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+         version="6.0">
+
+    <display-name>Ajman University - Student Health Portal</display-name>
+
+    <welcome-file-list>
+        <welcome-file>login.jsp</welcome-file>
+    </welcome-file-list>
+
+    <!-- ================= Security filters =================
+         Filters are declared here (not with @WebFilter) because only web.xml
+         guarantees the ORDER: authentication first, then role authorization. -->
+    <filter>
+        <filter-name>SecurityFilter</filter-name>
+        <filter-class>com.ajman.health.filter.SecurityFilter</filter-class>
+    </filter>
+    <filter>
+        <filter-name>RoleAuthorizationFilter</filter-name>
+        <filter-class>com.ajman.health.filter.RoleAuthorizationFilter</filter-class>
+    </filter>
+
+    <!-- 1) Authentication: must be logged in -->
+    <filter-mapping>
+        <filter-name>SecurityFilter</filter-name>
+        <url-pattern>/patient_dashboard.jsp</url-pattern>
+        <url-pattern>/staff_portal.jsp</url-pattern>
+        <url-pattern>/AppointmentServlet</url-pattern>
+        <url-pattern>/LogoutServlet</url-pattern>
+    </filter-mapping>
+
+    <!-- 2) Authorization: only STAFF may open the staff portal (PATIENT -> 403) -->
+    <filter-mapping>
+        <filter-name>RoleAuthorizationFilter</filter-name>
+        <url-pattern>/staff_portal.jsp</url-pattern>
+    </filter-mapping>
+
+    <!-- ================= Session settings ================= -->
+    <session-config>
+        <session-timeout>15</session-timeout>              <!-- minutes -->
+        <cookie-config>
+            <http-only>true</http-only>                     <!-- JavaScript cannot read JSESSIONID -->
+            <!-- <secure>true</secure>  enable when the site runs on HTTPS -->
+        </cookie-config>
+        <tracking-mode>COOKIE</tracking-mode>               <!-- no ;jsessionid= in URLs -->
+    </session-config>
+
+    <!-- ================= Error pages (no stack traces shown) ================= -->
+    <error-page>
+        <error-code>403</error-code>
+        <location>/error403.jsp</location>
+    </error-page>
+    <error-page>
+        <error-code>404</error-code>
+        <location>/error.jsp</location>
+    </error-page>
+    <error-page>
+        <error-code>500</error-code>
+        <location>/error.jsp</location>
+    </error-page>
+    <error-page>
+        <exception-type>java.lang.Throwable</exception-type>
+        <location>/error.jsp</location>
+    </error-page>
+</web-app>
